@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoices - Pharmacy Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <button class="menu-toggle" onclick="PharmaAPI.toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <i class="fas fa-pharmacy"></i>
+            </div>
+            <span class="sidebar-title">PharmaSys</span>
+        </div>
+        <div style="width: 40px;"></div>
+    </div>
+
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="sidebar-logo">
+                        <i class="fas fa-pharmacy"></i>
+                    </div>
+                    <div>
+                        <div class="sidebar-title">PharmaSys</div>
+                        <div class="sidebar-subtitle">Management System</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        Dashboard
+                    </a>
+                    <a href="products.html" class="nav-link">
+                        <i class="fas fa-pills"></i>
+                        Products
+                    </a>
+                    <a href="categories.html" class="nav-link admin-only">
+                        <i class="fas fa-tags"></i>
+                        Categories
+                    </a>
+                    <a href="invoices.html" class="nav-link active">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        Invoices
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <a href="suppliers.html" class="nav-link admin-only">
+                        <i class="fas fa-truck"></i>
+                        Suppliers
+                    </a>
+                    <a href="purchase-orders.html" class="nav-link admin-only">
+                        <i class="fas fa-shopping-cart"></i>
+                        Purchase Orders
+                    </a>
+                    <a href="expiry.html" class="nav-link">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Expiry Tracking
+                    </a>
+                </div>
+
+                <div class="nav-section admin-only">
+                    <div class="nav-section-title">Reports</div>
+                    <a href="reports.html" class="nav-link admin-only">
+                        <i class="fas fa-chart-bar"></i>
+                        Sales Reports
+                    </a>
+                    <a href="supplier-payments.html" class="nav-link admin-only">
+                        <i class="fas fa-money-bill-wave"></i>
+                        Supplier Payments
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Loading...</div>
+                        <div class="user-role" id="userRole">Loading...</div>
+                    </div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="PharmaAPI.logout()" style="margin-top: 12px; width: 100%;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">Invoices</h1>
+                <div class="page-actions">
+                    <button class="btn btn-primary" onclick="openInvoiceModal()">
+                        <i class="fas fa-plus"></i>
+                        Create Invoice
+                    </button>
+                </div>
+            </div>
+
+            <!-- Invoices Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">All Invoices</h2>
+                </div>
+                <div class="card-body">
+                    <div id="invoicesContent">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Create Invoice Modal -->
+    <div class="modal-overlay" id="invoiceModal">
+        <div class="modal" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Create New Invoice</h3>
+                <button class="modal-close" onclick="PharmaAPI.closeModal('invoiceModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="invoiceForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Payment Method</label>
+                        <select id="paymentMethod" class="form-input">
+                            <option value="cash">Cash</option>
+                            <option value="card">Card</option>
+                        </select>
+                    </div>
+
+                    <h4 style="margin: 20px 0 12px; font-size: 16px;">Invoice Items</h4>
+
+                    <div id="invoiceItems">
+                        <!-- Items will be added here -->
+                    </div>
+
+                    <button type="button" class="btn btn-secondary" onclick="addInvoiceItem()" style="margin-top: 12px;">
+                        <i class="fas fa-plus"></i>
+                        Add Item
+                    </button>
+
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 2px solid var(--border);">
+                        <h3 style="text-align: right; font-size: 20px;">
+                            Total: <span id="invoiceTotal" style="color: var(--primary);">EGP 0.00</span>
+                        </h3>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="PharmaAPI.closeModal('invoiceModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Create Invoice
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Invoice Modal -->
+    <div class="modal-overlay" id="viewInvoiceModal">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 class="modal-title">Invoice Details</h3>
+                <button class="modal-close" onclick="PharmaAPI.closeModal('viewInvoiceModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="invoiceDetails">
+                <!-- Invoice details will be loaded here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="PharmaAPI.closeModal('viewInvoiceModal')">Close</button>
+                <button type="button" class="btn btn-primary" id="printInvoiceBtn">
+                    <i class="fas fa-print"></i>
+                    Print PDF
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        if (!PharmaAPI.requireAuth()) {
+            // Redirected to login
+        }
+
+        let allInvoices = [];
+        let allProducts = [];
+        let invoiceItems = [];
+
+        async function loadData() {
+            try {
+                const [invoices, products] = await Promise.all([
+                    PharmaAPI.invoices.getAll(),
+                    PharmaAPI.products.getAll()
+                ]);
+
+                allInvoices = invoices;
+                allProducts = products;
+                renderInvoices(invoices);
+            } catch (error) {
+                console.error('Failed to load data:', error);
+                document.getElementById('invoicesContent').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <h3 class="empty-title">Failed to Load</h3>
+                        <p class="empty-text">Could not load invoices. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderInvoices(invoices) {
+            const container = document.getElementById('invoicesContent');
+
+            if (invoices.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-file-invoice"></i>
+                        </div>
+                        <h3 class="empty-title">No Invoices Found</h3>
+                        <p class="empty-text">Create your first invoice to get started.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Invoice #</th>
+                                <th>Cashier</th>
+                                <th>Total</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${invoices.map(invoice => `
+                                <tr>
+                                    <td><strong>#${invoice.id}</strong></td>
+                                    <td>${invoice.cashier}</td>
+                                    <td>${PharmaAPI.formatCurrency(invoice.total)}</td>
+                                    <td>${PharmaAPI.formatDateTime(invoice.created_at)}</td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <button class="action-btn edit" onclick="viewInvoice(${invoice.id})" title="View">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <a href="${PharmaAPI.invoices.getPdf(invoice.id)}" target="_blank" class="action-btn edit" title="Download PDF">
+                                                <i class="fas fa-file-pdf"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function openInvoiceModal() {
+            invoiceItems = [];
+            document.getElementById('invoiceForm').reset();
+            document.getElementById('invoiceItems').innerHTML = '';
+            updateInvoiceTotal();
+            addInvoiceItem();
+            PharmaAPI.openModal('invoiceModal');
+        }
+
+        function addInvoiceItem() {
+            const itemId = Date.now();
+            const itemHtml = `
+                <div class="invoice-item" id="item-${itemId}" style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 12px; margin-bottom: 12px; align-items: end;">
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Product</label>
+                        <select class="form-input item-product" onchange="updateItemTotal(${itemId})" required>
+                            <option value="">Select Product</option>
+                            ${allProducts.map(p => `<option value="${p.id}" data-price="${p.price}">${p.name} - ${PharmaAPI.formatCurrency(p.price)}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Qty</label>
+                        <input type="number" class="form-input item-quantity" value="1" min="1" onchange="updateItemTotal(${itemId})" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Total</label>
+                        <input type="text" class="form-input item-total" readonly value="EGP 0.00" style="background: var(--light);">
+                    </div>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="removeInvoiceItem(${itemId})" style="height: 46px;">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            document.getElementById('invoiceItems').insertAdjacentHTML('beforeend', itemHtml);
+            updateInvoiceTotal();
+        }
+
+        function removeInvoiceItem(itemId) {
+            document.getElementById(`item-${itemId}`).remove();
+            updateInvoiceTotal();
+        }
+
+        function updateItemTotal(itemId) {
+            const row = document.getElementById(`item-${itemId}`);
+            const productSelect = row.querySelector('.item-product');
+            const quantityInput = row.querySelector('.item-quantity');
+            const totalInput = row.querySelector('.item-total');
+
+            const selectedOption = productSelect.options[productSelect.selectedIndex];
+            const price = parseFloat(selectedOption.dataset.price) || 0;
+            const quantity = parseInt(quantityInput.value) || 0;
+            const total = price * quantity;
+
+            totalInput.value = PharmaAPI.formatCurrency(total);
+            updateInvoiceTotal();
+        }
+
+        function updateInvoiceTotal() {
+            let total = 0;
+            document.querySelectorAll('.invoice-item').forEach(row => {
+                const totalText = row.querySelector('.item-total').value;
+                const amount = parseFloat(totalText.replace(/[^0-9.-]+/g, '')) || 0;
+                total += amount;
+            });
+            document.getElementById('invoiceTotal').textContent = PharmaAPI.formatCurrency(total);
+        }
+
+        document.getElementById('invoiceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const items = [];
+            document.querySelectorAll('.invoice-item').forEach(row => {
+                const productId = row.querySelector('.item-product').value;
+                const quantity = parseInt(row.querySelector('.item-quantity').value);
+
+                if (productId && quantity > 0) {
+                    items.push({
+                        product_id: parseInt(productId),
+                        quantity: quantity
+                    });
+                }
+            });
+
+            if (items.length === 0) {
+                alert('Please add at least one item to the invoice');
+                return;
+            }
+
+            const data = {
+                items: items,
+                payment_method: document.getElementById('paymentMethod').value
+            };
+
+            try {
+                const result = await PharmaAPI.invoices.create(data);
+                PharmaAPI.showAlert(`Invoice #${result.invoice_id} created successfully!`);
+                PharmaAPI.closeModal('invoiceModal');
+                loadData();
+            } catch (error) {
+                alert(error.message || 'Failed to create invoice');
+            }
+        });
+
+        async function viewInvoice(id) {
+            try {
+                const invoice = await PharmaAPI.invoices.getById(id);
+                const detailsHtml = `
+                    <div style="margin-bottom: 20px;">
+                        <p><strong>Invoice #:</strong> ${invoice.invoice.id}</p>
+                        <p><strong>Date:</strong> ${PharmaAPI.formatDateTime(invoice.invoice.created_at)}</p>
+                        <p><strong>Payment Method:</strong> ${invoice.invoice.payment_method}</p>
+                        <p><strong>Total:</strong> ${PharmaAPI.formatCurrency(invoice.invoice.total)}</p>
+                    </div>
+                    <h4 style="margin-bottom: 12px;">Items</h4>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${invoice.items.map(item => `
+                                <tr>
+                                    <td>${item.name}</td>
+                                    <td>${item.quantity}</td>
+                                    <td>${PharmaAPI.formatCurrency(item.price)}</td>
+                                    <td>${PharmaAPI.formatCurrency(item.total)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+                document.getElementById('invoiceDetails').innerHTML = detailsHtml;
+
+                // Set up print button
+                document.getElementById('printInvoiceBtn').onclick = () => {
+                    window.open(PharmaAPI.invoices.getPdf(id), '_blank');
+                };
+
+                PharmaAPI.openModal('viewInvoiceModal');
+            } catch (error) {
+                alert('Failed to load invoice details');
+            }
+        }
+
+        // Load data on page load
+        loadData();
+    </script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Reports - Pharmacy Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <button class="menu-toggle" onclick="PharmaAPI.toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <i class="fas fa-pharmacy"></i>
+            </div>
+            <span class="sidebar-title">PharmaSys</span>
+        </div>
+        <div style="width: 40px;"></div>
+    </div>
+
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="sidebar-logo">
+                        <i class="fas fa-pharmacy"></i>
+                    </div>
+                    <div>
+                        <div class="sidebar-title">PharmaSys</div>
+                        <div class="sidebar-subtitle">Management System</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        Dashboard
+                    </a>
+                    <a href="products.html" class="nav-link">
+                        <i class="fas fa-pills"></i>
+                        Products
+                    </a>
+                    <a href="categories.html" class="nav-link admin-only">
+                        <i class="fas fa-tags"></i>
+                        Categories
+                    </a>
+                    <a href="invoices.html" class="nav-link">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        Invoices
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <a href="suppliers.html" class="nav-link admin-only">
+                        <i class="fas fa-truck"></i>
+                        Suppliers
+                    </a>
+                    <a href="purchase-orders.html" class="nav-link admin-only">
+                        <i class="fas fa-shopping-cart"></i>
+                        Purchase Orders
+                    </a>
+                    <a href="expiry.html" class="nav-link">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Expiry Tracking
+                    </a>
+                </div>
+
+                <div class="nav-section admin-only">
+                    <div class="nav-section-title">Reports</div>
+                    <a href="reports.html" class="nav-link active admin-only">
+                        <i class="fas fa-chart-bar"></i>
+                        Sales Reports
+                    </a>
+                    <a href="supplier-payments.html" class="nav-link admin-only">
+                        <i class="fas fa-money-bill-wave"></i>
+                        Supplier Payments
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Loading...</div>
+                        <div class="user-role" id="userRole">Loading...</div>
+                    </div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="PharmaAPI.logout()" style="margin-top: 12px; width: 100%;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">Sales Reports</h1>
+            </div>
+
+            <!-- Report Tabs -->
+            <div class="card" style="margin-bottom: 24px;">
+                <div class="card-header" style="display: flex; gap: 12px; border-bottom: none; padding-bottom: 0;">
+                    <button class="btn btn-primary" id="dailyTab" onclick="showTab('daily')">
+                        <i class="fas fa-calendar-day"></i>
+                        Daily Report
+                    </button>
+                    <button class="btn btn-secondary" id="monthlyTab" onclick="showTab('monthly')">
+                        <i class="fas fa-calendar-alt"></i>
+                        Monthly Report
+                    </button>
+                    <button class="btn btn-secondary" id="suppliersTab" onclick="showTab('suppliers')">
+                        <i class="fas fa-truck"></i>
+                        Top Suppliers
+                    </button>
+                </div>
+            </div>
+
+            <!-- Daily Report -->
+            <div id="dailySection" class="report-section">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Daily Sales Report</h2>
+                        <div class="page-actions">
+                            <input type="date" id="dailyDate" class="filter-select" onchange="loadDailyReport()">
+                        </div>
+                    </div>
+                    <div class="card-body" id="dailyContent">
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-calendar-day"></i>
+                            </div>
+                            <h3 class="empty-title">Select a Date</h3>
+                            <p class="empty-text">Choose a date to view the daily sales report.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Report -->
+            <div id="monthlySection" class="report-section" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Monthly Sales Report</h2>
+                        <div class="page-actions">
+                            <select id="monthlyYear" class="filter-select" onchange="loadMonthlyReport()">
+                                <option value="2024">2024</option>
+                                <option value="2025" selected>2025</option>
+                                <option value="2026">2026</option>
+                            </select>
+                            <select id="monthlyMonth" class="filter-select" onchange="loadMonthlyReport()">
+                                <option value="1">January</option>
+                                <option value="2">February</option>
+                                <option value="3" selected>March</option>
+                                <option value="4">April</option>
+                                <option value="5">May</option>
+                                <option value="6">June</option>
+                                <option value="7">July</option>
+                                <option value="8">August</option>
+                                <option value="9">September</option>
+                                <option value="10">October</option>
+                                <option value="11">November</option>
+                                <option value="12">December</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="card-body" id="monthlyContent">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Suppliers -->
+            <div id="suppliersSection" class="report-section" style="display: none;">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Top Suppliers by Spending</h2>
+                    </div>
+                    <div class="card-body" id="suppliersContent">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        if (!PharmaAPI.requireAuth()) {
+            // Redirected to login
+        }
+
+        if (!PharmaAPI.isAdmin()) {
+            window.location.href = 'dashboard.html';
+        }
+
+        // Set default date to today
+        document.getElementById('dailyDate').valueAsDate = new Date();
+
+        function showTab(tab) {
+            // Hide all sections
+            document.getElementById('dailySection').style.display = 'none';
+            document.getElementById('monthlySection').style.display = 'none';
+            document.getElementById('suppliersSection').style.display = 'none';
+
+            // Reset all buttons
+            document.getElementById('dailyTab').className = 'btn btn-secondary';
+            document.getElementById('monthlyTab').className = 'btn btn-secondary';
+            document.getElementById('suppliersTab').className = 'btn btn-secondary';
+
+            // Show selected section
+            document.getElementById(tab + 'Section').style.display = 'block';
+            document.getElementById(tab + 'Tab').className = 'btn btn-primary';
+
+            // Load data
+            if (tab === 'daily') loadDailyReport();
+            if (tab === 'monthly') loadMonthlyReport();
+            if (tab === 'suppliers') loadSuppliersReport();
+        }
+
+        async function loadDailyReport() {
+            const date = document.getElementById('dailyDate').value;
+            if (!date) return;
+
+            const content = document.getElementById('dailyContent');
+            content.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            `;
+
+            try {
+                const data = await PharmaAPI.reports.getDaily(date);
+
+                content.innerHTML = `
+                    <div class="stats-grid" style="margin-bottom: 24px;">
+                        <div class="stat-card">
+                            <div class="stat-icon blue">
+                                <i class="fas fa-file-invoice"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>${data.total_invoices || 0}</h3>
+                                <p>Total Invoices</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon green">
+                                <i class="fas fa-shopping-bag"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>${data.total_items || 0}</h3>
+                                <p>Items Sold</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon orange">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>${PharmaAPI.formatCurrency(data.total_amount || 0)}</h3>
+                                <p>Total Sales</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <h3 class="empty-title">Failed to Load</h3>
+                        <p class="empty-text">Could not load daily report. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function loadMonthlyReport() {
+            const year = document.getElementById('monthlyYear').value;
+            const month = document.getElementById('monthlyMonth').value;
+
+            const content = document.getElementById('monthlyContent');
+            content.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            `;
+
+            try {
+                const data = await PharmaAPI.reports.getMonthly(year, month);
+
+                content.innerHTML = `
+                    <div class="stats-grid" style="margin-bottom: 24px;">
+                        <div class="stat-card">
+                            <div class="stat-icon blue">
+                                <i class="fas fa-file-invoice"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>${data.total_invoices || 0}</h3>
+                                <p>Total Invoices</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon green">
+                                <i class="fas fa-shopping-bag"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>${data.total_items || 0}</h3>
+                                <p>Items Sold</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon orange">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>${PharmaAPI.formatCurrency(data.total_amount || 0)}</h3>
+                                <p>Total Sales</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } catch (error) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <h3 class="empty-title">Failed to Load</h3>
+                        <p class="empty-text">Could not load monthly report. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        async function loadSuppliersReport() {
+            const content = document.getElementById('suppliersContent');
+            content.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                </div>
+            `;
+
+            try {
+                const suppliers = await PharmaAPI.reports.getTopSuppliers();
+
+                if (suppliers.length === 0) {
+                    content.innerHTML = `
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                            <h3 class="empty-title">No Supplier Data</h3>
+                            <p class="empty-text">No supplier orders have been received yet.</p>
+                        </div>
+                    `;
+                    return;
+                }
+
+                content.innerHTML = `
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Supplier</th>
+                                    <th>Orders Count</th>
+                                    <th>Total Spent</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${suppliers.map((supplier, index) => `
+                                    <tr>
+                                        <td>
+                                            <strong>${supplier.name}</strong>
+                                            ${index < 3 ? `<span class="badge badge-warning" style="margin-left: 8px;">#${index + 1}</span>` : ''}
+                                        </td>
+                                        <td>${supplier.orders_count}</td>
+                                        <td>${PharmaAPI.formatCurrency(supplier.total_spent)}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } catch (error) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <h3 class="empty-title">Failed to Load</h3>
+                        <p class="empty-text">Could not load suppliers report. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Load daily report on page load
+        showTab('daily');
+    </script>
+</body>
+</html>

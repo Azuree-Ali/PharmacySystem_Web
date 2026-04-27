@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Payments - Pharmacy Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <button class="menu-toggle" onclick="PharmaAPI.toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <i class="fas fa-pharmacy"></i>
+            </div>
+            <span class="sidebar-title">PharmaSys</span>
+        </div>
+        <div style="width: 40px;"></div>
+    </div>
+
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="sidebar-logo">
+                        <i class="fas fa-pharmacy"></i>
+                    </div>
+                    <div>
+                        <div class="sidebar-title">PharmaSys</div>
+                        <div class="sidebar-subtitle">Management System</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        Dashboard
+                    </a>
+                    <a href="products.html" class="nav-link">
+                        <i class="fas fa-pills"></i>
+                        Products
+                    </a>
+                    <a href="categories.html" class="nav-link admin-only">
+                        <i class="fas fa-tags"></i>
+                        Categories
+                    </a>
+                    <a href="invoices.html" class="nav-link">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        Invoices
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <a href="suppliers.html" class="nav-link admin-only">
+                        <i class="fas fa-truck"></i>
+                        Suppliers
+                    </a>
+                    <a href="purchase-orders.html" class="nav-link admin-only">
+                        <i class="fas fa-shopping-cart"></i>
+                        Purchase Orders
+                    </a>
+                    <a href="expiry.html" class="nav-link">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Expiry Tracking
+                    </a>
+                </div>
+
+                <div class="nav-section admin-only">
+                    <div class="nav-section-title">Reports</div>
+                    <a href="reports.html" class="nav-link admin-only">
+                        <i class="fas fa-chart-bar"></i>
+                        Sales Reports
+                    </a>
+                    <a href="supplier-payments.html" class="nav-link active admin-only">
+                        <i class="fas fa-money-bill-wave"></i>
+                        Supplier Payments
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Loading...</div>
+                        <div class="user-role" id="userRole">Loading...</div>
+                    </div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="PharmaAPI.logout()" style="margin-top: 12px; width: 100%;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">Supplier Payments</h1>
+                <div class="page-actions">
+                    <button class="btn btn-primary" onclick="openPaymentModal()">
+                        <i class="fas fa-plus"></i>
+                        Record Payment
+                    </button>
+                </div>
+            </div>
+
+            <!-- Suppliers Balance Table -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Supplier Balances</h2>
+                </div>
+                <div class="card-body">
+                    <div id="paymentsContent">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Record Payment Modal -->
+    <div class="modal-overlay" id="paymentModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Record Supplier Payment</h3>
+                <button class="modal-close" onclick="PharmaAPI.closeModal('paymentModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="paymentForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Supplier *</label>
+                        <select id="paymentSupplier" class="form-input" required>
+                            <option value="">Select Supplier</option>
+                        </select>
+                    </div>
+                    <div class="two-column">
+                        <div class="form-group">
+                            <label class="form-label">Amount (EGP) *</label>
+                            <input type="number" id="paymentAmount" class="form-input" step="0.01" min="0.01" required placeholder="Enter amount">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Payment Type *</label>
+                            <select id="paymentType" class="form-input" required>
+                                <option value="payment">Payment</option>
+                                <option value="refund">Refund</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Note</label>
+                        <textarea id="paymentNote" class="form-input" rows="3" placeholder="Optional note..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="PharmaAPI.closeModal('paymentModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Record Payment
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        if (!PharmaAPI.requireAuth()) {
+            // Redirected to login
+        }
+
+        if (!PharmaAPI.isAdmin()) {
+            window.location.href = 'dashboard.html';
+        }
+
+        let allSuppliers = [];
+
+        async function loadData() {
+            try {
+                const suppliers = await PharmaAPI.suppliers.getAll();
+                allSuppliers = suppliers;
+
+                // Load balance for each supplier
+                const supplierData = await Promise.all(
+                    suppliers.map(async (supplier) => {
+                        try {
+                            const balance = await PharmaAPI.supplierPayments.getBalance(supplier.id);
+                            return { ...supplier, ...balance };
+                        } catch (e) {
+                            return { ...supplier, total_orders: 0, total_paid: 0, balance: 0 };
+                        }
+                    })
+                );
+
+                renderSuppliers(supplierData);
+                populateSuppliers(suppliers);
+            } catch (error) {
+                console.error('Failed to load data:', error);
+                document.getElementById('paymentsContent').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <h3 class="empty-title">Failed to Load</h3>
+                        <p class="empty-text">Could not load supplier data. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderSuppliers(suppliers) {
+            const container = document.getElementById('paymentsContent');
+
+            if (suppliers.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                        <h3 class="empty-title">No Suppliers Found</h3>
+                        <p class="empty-text">Add suppliers first to manage payments.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Supplier</th>
+                                <th>Total Orders</th>
+                                <th>Total Paid</th>
+                                <th>Balance</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${suppliers.map(supplier => {
+                                const balance = supplier.balance || 0;
+                                const statusClass = balance > 0 ? 'badge-danger' : balance < 0 ? 'badge-warning' : 'badge-success';
+                                const statusText = balance > 0 ? 'Owed' : balance < 0 ? 'Credit' : 'Settled';
+
+                                return `
+                                    <tr>
+                                        <td><strong>${supplier.name}</strong></td>
+                                        <td>${PharmaAPI.formatCurrency(supplier.total_orders || 0)}</td>
+                                        <td>${PharmaAPI.formatCurrency(supplier.total_paid || 0)}</td>
+                                        <td style="color: ${balance > 0 ? 'var(--danger)' : balance < 0 ? 'var(--warning)' : 'var(--success)'}; font-weight: 600;">
+                                            ${PharmaAPI.formatCurrency(Math.abs(balance))}
+                                        </td>
+                                        <td>
+                                            <span class="badge ${statusClass}">
+                                                ${statusText}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function populateSuppliers(suppliers) {
+            const select = document.getElementById('paymentSupplier');
+            select.innerHTML = '<option value="">Select Supplier</option>' +
+                suppliers.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+        }
+
+        function openPaymentModal() {
+            document.getElementById('paymentForm').reset();
+            PharmaAPI.openModal('paymentModal');
+        }
+
+        document.getElementById('paymentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                supplier_id: parseInt(document.getElementById('paymentSupplier').value),
+                amount: parseFloat(document.getElementById('paymentAmount').value),
+                type: document.getElementById('paymentType').value,
+                note: document.getElementById('paymentNote').value
+            };
+
+            if (!data.supplier_id) {
+                alert('Please select a supplier');
+                return;
+            }
+
+            try {
+                await PharmaAPI.supplierPayments.create(data);
+                PharmaAPI.showAlert('Payment recorded successfully!');
+                PharmaAPI.closeModal('paymentModal');
+                loadData();
+            } catch (error) {
+                alert(error.message || 'Failed to record payment');
+            }
+        });
+
+        // Load data on page load
+        loadData();
+    </script>
+</body>
+</html>

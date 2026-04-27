@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categories - Pharmacy Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Mobile Header -->
+    <div class="mobile-header">
+        <button class="menu-toggle" onclick="PharmaAPI.toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <i class="fas fa-pharmacy"></i>
+            </div>
+            <span class="sidebar-title">PharmaSys</span>
+        </div>
+        <div style="width: 40px;"></div>
+    </div>
+
+    <div class="dashboard">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">
+                    <div class="sidebar-logo">
+                        <i class="fas fa-pharmacy"></i>
+                    </div>
+                    <div>
+                        <div class="sidebar-title">PharmaSys</div>
+                        <div class="sidebar-subtitle">Management System</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Main</div>
+                    <a href="dashboard.html" class="nav-link">
+                        <i class="fas fa-home"></i>
+                        Dashboard
+                    </a>
+                    <a href="products.html" class="nav-link">
+                        <i class="fas fa-pills"></i>
+                        Products
+                    </a>
+                    <a href="categories.html" class="nav-link active admin-only">
+                        <i class="fas fa-tags"></i>
+                        Categories
+                    </a>
+                    <a href="invoices.html" class="nav-link">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        Invoices
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Management</div>
+                    <a href="suppliers.html" class="nav-link admin-only">
+                        <i class="fas fa-truck"></i>
+                        Suppliers
+                    </a>
+                    <a href="purchase-orders.html" class="nav-link admin-only">
+                        <i class="fas fa-shopping-cart"></i>
+                        Purchase Orders
+                    </a>
+                    <a href="expiry.html" class="nav-link">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Expiry Tracking
+                    </a>
+                </div>
+
+                <div class="nav-section admin-only">
+                    <div class="nav-section-title">Reports</div>
+                    <a href="reports.html" class="nav-link admin-only">
+                        <i class="fas fa-chart-bar"></i>
+                        Sales Reports
+                    </a>
+                    <a href="supplier-payments.html" class="nav-link admin-only">
+                        <i class="fas fa-money-bill-wave"></i>
+                        Supplier Payments
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-details">
+                        <div class="user-name" id="userName">Loading...</div>
+                        <div class="user-role" id="userRole">Loading...</div>
+                    </div>
+                </div>
+                <button class="btn btn-danger btn-sm" onclick="PharmaAPI.logout()" style="margin-top: 12px; width: 100%;">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header">
+                <h1 class="page-title">Categories</h1>
+                <div class="page-actions">
+                    <button class="btn btn-primary" onclick="openCategoryModal()">
+                        <i class="fas fa-plus"></i>
+                        Add Category
+                    </button>
+                </div>
+            </div>
+
+            <!-- Categories Table -->
+            <div class="card">
+                <div class="card-body">
+                    <div id="categoriesContent">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add/Edit Category Modal -->
+    <div class="modal-overlay" id="categoryModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Add Category</h3>
+                <button class="modal-close" onclick="PharmaAPI.closeModal('categoryModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="categoryForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">Category Name *</label>
+                        <input type="text" id="categoryName" class="form-input" required placeholder="Enter category name">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="PharmaAPI.closeModal('categoryModal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Save Category
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <script>
+        if (!PharmaAPI.requireAuth()) {
+            // Redirected to login
+        }
+
+        if (!PharmaAPI.isAdmin()) {
+            window.location.href = 'dashboard.html';
+        }
+
+        let allCategories = [];
+        let editingCategoryId = null;
+
+        async function loadCategories() {
+            try {
+                const categories = await PharmaAPI.categories.getAll();
+                allCategories = categories;
+                renderCategories(categories);
+            } catch (error) {
+                console.error('Failed to load categories:', error);
+                document.getElementById('categoriesContent').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <h3 class="empty-title">Failed to Load</h3>
+                        <p class="empty-text">Could not load categories. Please try again.</p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderCategories(categories) {
+            const container = document.getElementById('categoriesContent');
+
+            if (categories.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="fas fa-tags"></i>
+                        </div>
+                        <h3 class="empty-title">No Categories Found</h3>
+                        <p class="empty-text">Add your first category to get started.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = `
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Category Name</th>
+                                <th>Created At</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${categories.map(category => `
+                                <tr>
+                                    <td>#${category.id}</td>
+                                    <td><strong>${category.name}</strong></td>
+                                    <td>${PharmaAPI.formatDate(category.created_at)}</td>
+                                    <td>
+                                        <div class="table-actions">
+                                            <button class="action-btn edit" onclick="editCategory(${category.id})" title="Edit">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="action-btn delete" onclick="deleteCategory(${category.id})" title="Delete">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            `;
+        }
+
+        function openCategoryModal(category = null) {
+            editingCategoryId = category ? category.id : null;
+            document.getElementById('modalTitle').textContent = category ? 'Edit Category' : 'Add Category';
+            document.getElementById('categoryForm').reset();
+
+            if (category) {
+                document.getElementById('categoryName').value = category.name;
+            }
+
+            PharmaAPI.openModal('categoryModal');
+        }
+
+        document.getElementById('categoryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                name: document.getElementById('categoryName').value
+            };
+
+            try {
+                if (editingCategoryId) {
+                    await PharmaAPI.categories.update(editingCategoryId, data);
+                    PharmaAPI.showAlert('Category updated successfully!');
+                } else {
+                    await PharmaAPI.categories.create(data);
+                    PharmaAPI.showAlert('Category added successfully!');
+                }
+
+                PharmaAPI.closeModal('categoryModal');
+                loadCategories();
+            } catch (error) {
+                alert(error.message || 'Failed to save category');
+            }
+        });
+
+        function editCategory(id) {
+            const category = allCategories.find(c => c.id === id);
+            if (category) {
+                openCategoryModal(category);
+            }
+        }
+
+        async function deleteCategory(id) {
+            if (!confirm('Are you sure you want to delete this category? Products in this category may be affected.')) return;
+
+            try {
+                await PharmaAPI.categories.delete(id);
+                PharmaAPI.showAlert('Category deleted successfully!');
+                loadCategories();
+            } catch (error) {
+                alert(error.message || 'Failed to delete category. It may have related products.');
+            }
+        }
+
+        // Load categories on page load
+        loadCategories();
+    </script>
+</body>
+</html>
